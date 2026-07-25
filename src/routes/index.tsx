@@ -147,6 +147,10 @@ function Home() {
               <a href="#" className="hover:text-espresso transition-colors">
                 Berlin
               </a>
+              <span className="text-espresso/20">·</span>
+              <a href="/membership" className="text-golden/60 hover:text-golden transition-colors font-medium">
+                MissBean Coffee Club
+              </a>
             </div>
           </div>
           <div className="mt-12 border-t border-tan/50 pt-6 text-center text-xs text-espresso/30">

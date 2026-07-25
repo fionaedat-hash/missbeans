@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { cafes } from "~/data/cafes";
 import { FavoriteButton } from "~/components/FavoriteButton";
+import { PremiumGate } from "~/components/PremiumGate";
 
 export const Route = createFileRoute("/cafes/$cafeId")({
   loader: async ({ params }) => {
@@ -134,9 +135,19 @@ function CafeDetail() {
             <p className="font-medium text-white/80 text-sm uppercase tracking-wider">
               {cafe.neighborhood}, {cafe.city}
             </p>
-            <h1 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl md:text-5xl">
-              {cafe.name}
-            </h1>
+            <div className="mt-2 flex items-center gap-4">
+              <h1 className="font-display text-3xl font-bold text-white sm:text-4xl md:text-5xl">
+                {cafe.name}
+              </h1>
+              {cafe.isPremium && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-golden/40 bg-golden/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                  </svg>
+                  Member Exclusive
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -160,13 +171,32 @@ function CafeDetail() {
           <p className="font-display text-xl leading-relaxed text-espresso/80 italic sm:text-2xl">
             &ldquo;{cafe.shortDescription}&rdquo;
           </p>
-          <div className="mt-8 space-y-5 text-base leading-relaxed text-espresso/70 sm:text-lg">
-            {cafe.longDescription
-              .split("\n\n")
-              .map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
-          </div>
+          {cafe.isPremium ? (
+            <PremiumGate
+              isPremium={false}
+              preview={
+                <div className="mt-8 space-y-5 text-base leading-relaxed text-espresso/70 sm:text-lg">
+                  <p>{cafe.longDescription.split("\n\n")[0].slice(0, 200)}&hellip;</p>
+                </div>
+              }
+            >
+              <div className="mt-8 space-y-5 text-base leading-relaxed text-espresso/70 sm:text-lg">
+                {cafe.longDescription
+                  .split("\n\n")
+                  .map((paragraph, i) => (
+                    <p key={i}>{paragraph}</p>
+                  ))}
+              </div>
+            </PremiumGate>
+          ) : (
+            <div className="mt-8 space-y-5 text-base leading-relaxed text-espresso/70 sm:text-lg">
+              {cafe.longDescription
+                .split("\n\n")
+                .map((paragraph, i) => (
+                  <p key={i}>{paragraph}</p>
+                ))}
+            </div>
+          )}
         </div>
 
         {/* Details Section */}

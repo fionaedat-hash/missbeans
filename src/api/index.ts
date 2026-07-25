@@ -43,6 +43,12 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
     return handleListFavorites(request);
   }
 
+  // ── Premium membership route ──────────────────────────
+
+  if (pathname === "/api/user/premium" && method === "GET") {
+    return handlePremiumCheck(request);
+  }
+
   // Not an API route we handle
   return null;
 }
@@ -173,6 +179,32 @@ async function handleListFavorites(request: Request): Promise<Response> {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "An unexpected error occurred";
     return json({ error: message }, 500);
+  }
+}
+
+async function handlePremiumCheck(request: Request): Promise<Response> {
+  try {
+    const user = await getUserFromRequest(request);
+    if (!user) {
+      return json({ premium: false });
+    }
+
+    await ensureTables();
+    const s = sql();
+
+    const rows = await s`
+      SELECT status FROM subscriptions
+      WHERE user_id = ${user.id}
+        AND status = 'active'
+        AND (current_period_end IS NULL OR current_period_end > NOW())
+      LIMIT 1
+    `;
+
+    const premium = rows.length > 0;
+    return json({ premium });
+  } catch {
+    // If DB is unavailable, default to false
+    return json({ premium: false });
   }
 }
 

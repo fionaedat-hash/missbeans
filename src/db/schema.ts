@@ -39,4 +39,17 @@ export async function ensureTables() {
       PRIMARY KEY (user_id, cafe_id)
     )
   `;
+
+  await s`
+    CREATE TABLE IF NOT EXISTS subscriptions (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      stripe_customer_id VARCHAR(255),
+      stripe_subscription_id VARCHAR(255),
+      status VARCHAR(50) DEFAULT 'inactive',
+      plan VARCHAR(50),
+      current_period_end TIMESTAMP,
+      created_at TIMESTAMP DEFAULT NOW()
+    )
+  `;
 }

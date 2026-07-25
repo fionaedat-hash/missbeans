@@ -13,6 +13,7 @@ export interface Cafe {
   roastStyle: string;
   lat: number;
   lng: number;
+  isPremium?: boolean;
 }
 
 export const cafes: Cafe[] = [
@@ -114,6 +115,7 @@ export const cafes: Cafe[] = [
   {
     id: "the-barn",
     name: "The Barn",
+    isPremium: true,
     neighborhood: "Mitte",
     city: "Berlin",
     shortDescription:
@@ -133,6 +135,7 @@ export const cafes: Cafe[] = [
   {
     id: "cafe-de-flore",
     name: "Café de Flore",
+    isPremium: true,
     neighborhood: "Saint-Germain-des-Prés",
     city: "Paris",
     shortDescription:

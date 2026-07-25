@@ -106,6 +106,12 @@ function SiteNav() {
           <Link to="/map" className="hover:text-espresso transition-colors">
             Map
           </Link>
+          <Link
+            to="/membership"
+            className="rounded-full border border-golden/40 px-3.5 py-1 text-sm font-medium text-golden transition-all duration-300 hover:border-golden hover:bg-golden/5"
+          >
+            Club
+          </Link>
           {!loading && user ? (
             <>
               <Link to="/saved" className="hover:text-espresso transition-colors">

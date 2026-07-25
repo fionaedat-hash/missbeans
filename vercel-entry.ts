@@ -11,6 +11,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import handler from "./dist/server/server.js";
+import { handleApiRequest } from "./src/api/index.ts";
 
 const fetchHandler = handler as {
   fetch: (request: Request) => Response | Promise<Response>;
@@ -42,7 +43,22 @@ export default async function vercelHandler(
   res: ServerResponse,
 ): Promise<void> {
   try {
-    const webRes = await fetchHandler.fetch(toWebRequest(req));
+    const webReq = toWebRequest(req);
+
+    // API routes first
+    const { pathname } = new URL(webReq.url);
+    if (pathname.startsWith("/api/")) {
+      const apiRes = await handleApiRequest(webReq);
+      if (apiRes) {
+        res.statusCode = apiRes.status;
+        apiRes.headers.forEach((value, key) => res.setHeader(key, value));
+        const body = await apiRes.text();
+        res.end(body);
+        return;
+      }
+    }
+
+    const webRes = await fetchHandler.fetch(webReq);
     res.statusCode = webRes.status;
     webRes.headers.forEach((value, key) => res.setHeader(key, value));
     if (webRes.body) {

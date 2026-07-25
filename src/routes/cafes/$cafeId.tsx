@@ -1,5 +1,6 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { cafes, type Cafe } from "~/data/cafes";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { cafes } from "~/data/cafes";
+import { FavoriteButton } from "~/components/FavoriteButton";
 
 export const Route = createFileRoute("/cafes/$cafeId")({
   loader: async ({ params }) => {
@@ -84,6 +85,7 @@ function DetailItem({
 
 function CafeDetail() {
   const { cafe } = Route.useLoaderData();
+  const navigate = useNavigate();
 
   return (
     <main className="bg-cream">
@@ -105,20 +107,27 @@ function CafeDetail() {
           <span className="hidden sm:inline">Back to Collection</span>
           <span className="sm:hidden">Back</span>
         </Link>
-        {/* Share button — top right */}
-        <button
-          type="button"
-          className="absolute top-6 right-6 z-20 flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-white/30"
-          onClick={() => {
-            navigator.clipboard
-              ?.writeText(window.location.href)
-              .catch(() => {});
-          }}
-          aria-label="Share this page"
-        >
-          <ShareIcon />
-          <span className="hidden sm:inline">Share</span>
-        </button>
+        {/* Action buttons — top right */}
+        <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
+          <FavoriteButton
+            cafeId={cafe.id}
+            onAuthRequired={() => navigate({ to: "/signin" })}
+            className="rounded-full bg-white/20 px-3 py-2 text-white backdrop-blur-md transition-colors hover:bg-white/30"
+          />
+          <button
+            type="button"
+            className="flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-white/30"
+            onClick={() => {
+              navigator.clipboard
+                ?.writeText(window.location.href)
+                .catch(() => {});
+            }}
+            aria-label="Share this page"
+          >
+            <ShareIcon />
+            <span className="hidden sm:inline">Share</span>
+          </button>
+        </div>
         {/* Cafe name overlaid */}
         <div className="absolute bottom-0 left-0 z-10 w-full p-6 sm:p-10">
           <div className="mx-auto max-w-4xl">

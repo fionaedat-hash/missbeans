@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { useAuth } from "~/lib/useAuth";
+import { useAuth } from "~/lib/authContext";
 
 interface FavoriteButtonProps {
   cafeId: string;
@@ -12,35 +12,35 @@ interface FavoriteButtonProps {
 /**
  * A subtle heart toggle button for favoriting a cafe.
  *
- * Uses a shared in-memory cache of favorite IDs per user, keyed by user.id.
+ * Uses a shared in-memory cache of favorite IDs per user, keyed by user.uid.
  * On mount it fetches the full favorites list once, then keeps state in sync.
  */
-const favoritesCache = new Map<number, Set<string>>();
-const fetchPromises = new Map<number, Promise<void>>();
+const favoritesCache = new Map<string, Set<string>>();
+const fetchPromises = new Map<string, Promise<void>>();
 
-async function ensureFavoritesLoaded(userId: number): Promise<Set<string>> {
-  if (favoritesCache.has(userId)) {
-    return favoritesCache.get(userId)!;
+async function ensureFavoritesLoaded(uid: string): Promise<Set<string>> {
+  if (favoritesCache.has(uid)) {
+    return favoritesCache.get(uid)!;
   }
 
-  if (!fetchPromises.has(userId)) {
+  if (!fetchPromises.has(uid)) {
     const promise = fetch("/api/favorites/list")
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch");
         return res.json() as Promise<{ favorites: string[] }>;
       })
       .then((data) => {
-        favoritesCache.set(userId, new Set(data.favorites));
+        favoritesCache.set(uid, new Set(data.favorites));
       })
       .catch(() => {
-        favoritesCache.set(userId, new Set());
+        favoritesCache.set(uid, new Set());
       });
 
-    fetchPromises.set(userId, promise);
+    fetchPromises.set(uid, promise);
   }
 
-  await fetchPromises.get(userId)!;
-  return favoritesCache.get(userId)!;
+  await fetchPromises.get(uid)!;
+  return favoritesCache.get(uid)!;
 }
 
 export function FavoriteButton({
@@ -61,7 +61,7 @@ export function FavoriteButton({
     }
 
     let cancelled = false;
-    ensureFavoritesLoaded(user.id).then((favs) => {
+    ensureFavoritesLoaded(user.uid).then((favs) => {
       if (cancelled) return;
       setFavorited(favs.has(cafeId));
     });
@@ -86,10 +86,10 @@ export function FavoriteButton({
     setFavorited(!wasFavorited);
 
     // Update cache optimistically
-    const favs = favoritesCache.get(user.id) ?? new Set();
+    const favs = favoritesCache.get(user.uid) ?? new Set();
     if (wasFavorited) favs.delete(cafeId);
     else favs.add(cafeId);
-    favoritesCache.set(user.id, favs);
+    favoritesCache.set(user.uid, favs);
 
     try {
       const res = await fetch("/api/favorites/toggle", {
@@ -100,18 +100,18 @@ export function FavoriteButton({
 
       if (!res.ok) {
         // Revert
-        const favs2 = favoritesCache.get(user.id) ?? new Set();
+        const favs2 = favoritesCache.get(user.uid) ?? new Set();
         if (wasFavorited) favs2.add(cafeId);
         else favs2.delete(cafeId);
-        favoritesCache.set(user.id, favs2);
+        favoritesCache.set(user.uid, favs2);
         setFavorited(wasFavorited);
       }
     } catch {
       // Revert on error
-      const favs2 = favoritesCache.get(user.id) ?? new Set();
+      const favs2 = favoritesCache.get(user.uid) ?? new Set();
       if (wasFavorited) favs2.add(cafeId);
       else favs2.delete(cafeId);
-      favoritesCache.set(user.id, favs2);
+      favoritesCache.set(user.uid, favs2);
       setFavorited(wasFavorited);
     } finally {
       setPending(false);

@@ -5,8 +5,8 @@ import {
   createRootRoute,
   Link,
 } from "@tanstack/react-router";
-import { useEffect, useState, useCallback, type ReactNode } from "react";
-import { useAuth } from "~/lib/useAuth";
+import { useEffect, useState, type ReactNode } from "react";
+import { AuthProvider, useAuth } from "~/lib/authContext";
 
 import appCss from "~/styles/app.css?url";
 
@@ -51,10 +51,12 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <RootDocument>
-      <SiteNav />
-      <Outlet />
-    </RootDocument>
+    <AuthProvider>
+      <RootDocument>
+        <SiteNav />
+        <Outlet />
+      </RootDocument>
+    </AuthProvider>
   );
 }
 
@@ -74,8 +76,9 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
-  const { user, loading } = useAuth();
-  const displayName = user?.name ?? user?.email?.split("@")[0];
+  const { user, loading, signOut } = useAuth();
+  const displayName =
+    user?.displayName ?? user?.email?.split("@")[0];
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20);
@@ -83,6 +86,15 @@ function SiteNav() {
     handler();
     return () => window.removeEventListener("scroll", handler);
   }, []);
+
+  const handleSignOut = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    try {
+      await signOut();
+    } catch {
+      // Ignore errors — Firebase will still update state
+    }
+  };
 
   return (
     <nav
@@ -120,7 +132,13 @@ function SiteNav() {
               <span className="hidden sm:inline text-espresso/50">
                 {displayName}
               </span>
-              <SignOutLink />
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="text-espresso/40 hover:text-espresso/70 transition-colors"
+              >
+                Sign out
+              </button>
             </>
           ) : (
             <Link
@@ -133,33 +151,5 @@ function SiteNav() {
         </div>
       </div>
     </nav>
-  );
-}
-
-function SignOutLink() {
-  const { refetch } = useAuth();
-
-  const handleSignOut = useCallback(
-    async (e: React.MouseEvent) => {
-      e.preventDefault();
-      try {
-        await fetch("/api/auth/logout", { method: "POST" });
-        await refetch();
-      } catch {
-        // Even if the request fails, refetch to update UI
-        await refetch();
-      }
-    },
-    [refetch],
-  );
-
-  return (
-    <button
-      type="button"
-      onClick={handleSignOut}
-      className="text-espresso/40 hover:text-espresso/70 transition-colors"
-    >
-      Sign out
-    </button>
   );
 }

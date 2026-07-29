@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useAuth } from "~/lib/useAuth";
+import { useAuth } from "~/lib/authContext";
 import { cafes } from "~/data/cafes";
 
 export const Route = createFileRoute("/saved")({
@@ -50,7 +50,7 @@ function Saved() {
   }
 
   const favoriteCafes = cafes.filter((c) => favoriteIds.includes(c.id));
-  const displayName = user.name ?? user.email.split("@")[0];
+  const displayName = user.displayName ?? user.email?.split("@")[0];
 
   return (
     <main className="bg-cream min-h-dvh">

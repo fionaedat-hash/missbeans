@@ -15,19 +15,54 @@ function MapPage() {
   }, []);
 
   return (
-    <div className="h-[calc(100vh-73px)] w-full bg-cream">
-      {mounted ? <LeafletMap /> : <MapPlaceholder />}
-    </div>
-  );
-}
+    <div className="relative h-[calc(100vh-73px)] w-full bg-cream overflow-hidden">
+    
+    {/* MAP */}
+    {mounted ? <LeafletMap /> : <MapPlaceholder />}
 
-function MapPlaceholder() {
-  return (
-    <div className="flex h-full w-full items-center justify-center">
-      <p className="font-display text-lg italic text-espresso/30">
-        Loading the map…
-      </p>
+    {/* TOP OVERLAY */}
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-6 pt-6">
+      
+      <div className="pointer-events-auto max-w-5xl mx-auto">
+        
+        {/* HEADER */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-display text-2xl text-espresso">
+              MissBean
+            </h1>
+            <p className="text-sm text-espresso/60">
+              Find your next coffee ritual
+            </p>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="h-10 w-10 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+              ♡
+            </div>
+            <div className="h-10 w-10 rounded-full bg-white/80 backdrop-blur shadow-sm" />
+          </div>
+        </div>
+
+        {/* FILTER CHIPS */}
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
+          {["All", "Work", "Quiet", "Aesthetic", "Pastries"].map((f, i) => (
+            <button
+              key={f}
+              className={`px-4 py-2 rounded-full text-sm whitespace-nowrap transition
+                ${i === 0 
+                  ? "bg-espresso text-cream" 
+                  : "bg-white/80 text-espresso/80 backdrop-blur"}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+      </div>
     </div>
+
+  </div>
   );
 }
 

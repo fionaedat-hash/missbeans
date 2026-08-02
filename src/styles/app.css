@@ -1,28 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fbf7f4;
-  --color-tan: #e8d5c4;
-  --color-tan-light: #f2e6da;
-  --color-caramel: #c4a882;
-  --color-golden: #8b6914;
-  --color-golden-light: #a37c1a;
-  --color-espresso: #3c2415;
-  --color-espresso-light: #5c3a2e;
-
+  --color-cream: #F8F6F2;
+  --color-white: #FFFFFF;
+  --color-espresso: #2E211B;
+  --color-brown: #5A3E33;
+  --color-tan: #EDE7E1;
+  --color-border: #E9E4DE;
+  --color-tag-green: #DCEEDC;
   --font-display: "Playfair Display", serif;
-  --default-font-family: "Inter", ui-sans-serif, system-ui, -apple-system,
-    sans-serif;
-
-  --radius-card: 1.25rem;
+  --default-font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-cream text-espresso antialiased; }
+  button, a, input, select, textarea { outline-color: #5A3E33; }
+}
 
-  body {
-    @apply bg-cream text-espresso antialiased;
-  }
+@layer utilities {
+  .shadow-soft { box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
 }

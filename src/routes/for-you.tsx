@@ -1,0 +1,3 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+export const Route = createFileRoute("/for-you")({ component: () => <ComingSoon title="For You" /> });
+function ComingSoon({ title }: { title: string }) { return <main className="flex min-h-screen items-center justify-center bg-cream px-5 text-center"><div><p className="font-display text-4xl text-espresso">{title}</p><p className="mt-3 text-espresso/60">A little inspiration is on its way.</p><Link to="/discover" className="mt-6 inline-block rounded-full bg-brown px-5 py-3 text-sm text-white">Back to Discover</Link></div></main>; }

@@ -1,50 +1,31 @@
 import { useState, useCallback, useEffect } from "react";
 import { useAuth } from "~/lib/authContext";
+import { toggleFavorite, isFavorited } from "~/lib/favorites";
+
+// ─── Types ─────────────────────────────────────────────────
+
+export interface CafeFavoriteData {
+  cafeName: string;
+  cafeNeighborhood: string;
+  cafeImage: string;
+  cafeTags: string[];
+}
 
 interface FavoriteButtonProps {
   cafeId: string;
+  /** Cafe data needed for Firestore storage when favoriting */
+  cafeData?: CafeFavoriteData;
   /** Called when the user isn't logged in — parent should navigate */
   onAuthRequired?: () => void;
   /** Optional extra class names */
   className?: string;
 }
 
-/**
- * A subtle heart toggle button for favoriting a cafe.
- *
- * Uses a shared in-memory cache of favorite IDs per user, keyed by user.uid.
- * On mount it fetches the full favorites list once, then keeps state in sync.
- */
-const favoritesCache = new Map<string, Set<string>>();
-const fetchPromises = new Map<string, Promise<void>>();
-
-async function ensureFavoritesLoaded(uid: string): Promise<Set<string>> {
-  if (favoritesCache.has(uid)) {
-    return favoritesCache.get(uid)!;
-  }
-
-  if (!fetchPromises.has(uid)) {
-    const promise = fetch("/api/favorites/list")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch");
-        return res.json() as Promise<{ favorites: string[] }>;
-      })
-      .then((data) => {
-        favoritesCache.set(uid, new Set(data.favorites));
-      })
-      .catch(() => {
-        favoritesCache.set(uid, new Set());
-      });
-
-    fetchPromises.set(uid, promise);
-  }
-
-  await fetchPromises.get(uid)!;
-  return favoritesCache.get(uid)!;
-}
+// ─── Component ─────────────────────────────────────────────
 
 export function FavoriteButton({
   cafeId,
+  cafeData,
   onAuthRequired,
   className = "",
 }: FavoriteButtonProps) {
@@ -53,7 +34,7 @@ export function FavoriteButton({
   const [animating, setAnimating] = useState(false);
   const [pending, setPending] = useState(false);
 
-  // Check favorite status when user or cafeId changes
+  // Check favorite status on mount / user change
   useEffect(() => {
     if (!user) {
       setFavorited(false);
@@ -61,9 +42,10 @@ export function FavoriteButton({
     }
 
     let cancelled = false;
-    ensureFavoritesLoaded(user.uid).then((favs) => {
+
+    isFavorited(user.uid, cafeId).then((result) => {
       if (cancelled) return;
-      setFavorited(favs.has(cafeId));
+      setFavorited(result);
     });
 
     return () => {
@@ -71,6 +53,7 @@ export function FavoriteButton({
     };
   }, [user, cafeId]);
 
+  // ── Toggle handler ──
   const toggle = useCallback(async () => {
     if (!user) {
       onAuthRequired?.();
@@ -85,40 +68,27 @@ export function FavoriteButton({
     const wasFavorited = favorited;
     setFavorited(!wasFavorited);
 
-    // Update cache optimistically
-    const favs = favoritesCache.get(user.uid) ?? new Set();
-    if (wasFavorited) favs.delete(cafeId);
-    else favs.add(cafeId);
-    favoritesCache.set(user.uid, favs);
-
     try {
-      const res = await fetch("/api/favorites/toggle", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cafe_id: cafeId }),
+      const result = await toggleFavorite(user.uid, {
+        cafeId,
+        cafeName: cafeData?.cafeName ?? "",
+        cafeNeighborhood: cafeData?.cafeNeighborhood ?? "",
+        cafeImage: cafeData?.cafeImage ?? "",
+        cafeTags: cafeData?.cafeTags ?? [],
       });
 
-      if (!res.ok) {
-        // Revert
-        const favs2 = favoritesCache.get(user.uid) ?? new Set();
-        if (wasFavorited) favs2.add(cafeId);
-        else favs2.delete(cafeId);
-        favoritesCache.set(user.uid, favs2);
-        setFavorited(wasFavorited);
-      }
+      // Sync with server result
+      setFavorited(result);
     } catch {
       // Revert on error
-      const favs2 = favoritesCache.get(user.uid) ?? new Set();
-      if (wasFavorited) favs2.add(cafeId);
-      else favs2.delete(cafeId);
-      favoritesCache.set(user.uid, favs2);
       setFavorited(wasFavorited);
     } finally {
       setPending(false);
       setTimeout(() => setAnimating(false), 400);
     }
-  }, [user, cafeId, favorited, pending, onAuthRequired]);
+  }, [user, cafeId, cafeData, favorited, pending, onAuthRequired]);
 
+  // ── Render ──
   return (
     <button
       type="button"

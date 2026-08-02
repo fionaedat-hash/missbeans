@@ -112,6 +112,12 @@ function CafeDetail() {
         <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
           <FavoriteButton
             cafeId={cafe.id}
+            cafeData={{
+              cafeName: cafe.name,
+              cafeNeighborhood: `${cafe.neighborhood}, ${cafe.city}`,
+              cafeImage: cafe.imageUrl,
+              cafeTags: cafe.tags,
+            }}
             onAuthRequired={() => navigate({ to: "/signin" })}
             className="rounded-full bg-white/20 px-3 py-2 text-white backdrop-blur-md transition-colors hover:bg-white/30"
           />

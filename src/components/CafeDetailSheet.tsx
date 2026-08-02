@@ -269,6 +269,12 @@ export function CafeDetailSheet({
                 </h2>
                 <FavoriteButton
                   cafeId={displayCafe.placeId}
+                  cafeData={{
+                    cafeName: displayCafe.name,
+                    cafeNeighborhood: displayCafe.vicinity,
+                    cafeImage: displayCafe.photoUrls[0] ?? "",
+                    cafeTags: summaryData?.tags ?? [],
+                  }}
                   onAuthRequired={onAuthRequired}
                   className="mt-1 flex-shrink-0"
                 />

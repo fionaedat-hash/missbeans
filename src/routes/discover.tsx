@@ -83,6 +83,12 @@ function Discover() {
                 <div className="absolute top-3 right-3 z-10">
                   <FavoriteButton
                     cafeId={cafe.id}
+                    cafeData={{
+                      cafeName: cafe.name,
+                      cafeNeighborhood: `${cafe.neighborhood}, ${cafe.city}`,
+                      cafeImage: cafe.imageUrl,
+                      cafeTags: cafe.tags,
+                    }}
                     onAuthRequired={() => navigate({ to: "/signin" })}
                     className="rounded-full bg-white/80 p-2 shadow-sm backdrop-blur-sm hover:bg-white"
                   />

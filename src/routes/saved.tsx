@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "~/lib/authContext";
+import { getFavorites, type FavoriteCafe } from "~/lib/favorites";
 import { cafes } from "~/data/cafes";
 
 export const Route = createFileRoute("/saved")({
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/saved")({
 function Saved() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<FavoriteCafe[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Redirect if not logged in
@@ -20,25 +21,28 @@ function Saved() {
     }
   }, [user, authLoading, navigate]);
 
-  // Fetch favorites
+  // Fetch favorites from Firestore
   useEffect(() => {
     if (!user) return;
 
+    let cancelled = false;
+
     async function load() {
       try {
-        const res = await fetch("/api/favorites/list");
-        if (res.ok) {
-          const data = (await res.json()) as { favorites: string[] };
-          setFavoriteIds(data.favorites);
-        }
+        const result = await getFavorites(user!.uid);
+        if (!cancelled) setFavorites(result);
       } catch {
         // Silently fail
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     load();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   if (authLoading || !user) {
@@ -49,8 +53,31 @@ function Saved() {
     );
   }
 
-  const favoriteCafes = cafes.filter((c) => favoriteIds.includes(c.id));
   const displayName = user.displayName ?? user.email?.split("@")[0];
+
+  // Merge Firestore favorites with local cafe data for richer display
+  const enrichedFavorites = favorites.map((fav) => {
+    const localCafe = cafes.find((c) => c.id === fav.cafeId);
+    if (localCafe) {
+      return {
+        id: localCafe.id,
+        name: localCafe.name,
+        neighborhood: `${localCafe.neighborhood}, ${localCafe.city}`,
+        image: localCafe.imageUrl,
+        tags: localCafe.tags,
+        shortDescription: localCafe.shortDescription,
+      };
+    }
+    // Google Places cafe — use Firestore data directly
+    return {
+      id: fav.cafeId,
+      name: fav.cafeName,
+      neighborhood: fav.cafeNeighborhood,
+      image: fav.cafeImage,
+      tags: fav.cafeTags,
+      shortDescription: "",
+    };
+  });
 
   return (
     <main className="bg-cream min-h-dvh">
@@ -76,11 +103,11 @@ function Saved() {
             <p className="text-center text-espresso/40 py-20">
               Loading your favorites…
             </p>
-          ) : favoriteCafes.length === 0 ? (
+          ) : enrichedFavorites.length === 0 ? (
             <EmptyState />
           ) : (
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {favoriteCafes.map((cafe) => (
+              {enrichedFavorites.map((cafe) => (
                 <Link
                   key={cafe.id}
                   to="/cafes/$cafeId"
@@ -88,23 +115,29 @@ function Saved() {
                   className="group block overflow-hidden rounded-3xl border border-tan bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
                 >
                   <div className="aspect-[4/3] overflow-hidden">
-                    <img
-                      src={cafe.imageUrl}
-                      alt={cafe.name}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
+                    {cafe.image ? (
+                      <img
+                        src={cafe.image}
+                        alt={cafe.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-gradient-to-br from-tan via-tan-light to-caramel/30" />
+                    )}
                   </div>
                   <div className="p-5">
                     <p className="text-xs font-medium uppercase tracking-wider text-caramel">
-                      {cafe.neighborhood}, {cafe.city}
+                      {cafe.neighborhood}
                     </p>
                     <h3 className="mt-1.5 font-display text-lg font-semibold text-espresso group-hover:text-golden transition-colors">
                       {cafe.name}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-espresso/60 line-clamp-2">
-                      {cafe.shortDescription}
-                    </p>
+                    {cafe.shortDescription && (
+                      <p className="mt-2 text-sm leading-relaxed text-espresso/60 line-clamp-2">
+                        {cafe.shortDescription}
+                      </p>
+                    )}
                     <div className="mt-4 flex flex-wrap gap-2">
                       {cafe.tags.map((tag) => (
                         <span

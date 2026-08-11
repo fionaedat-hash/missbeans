@@ -1,7 +1,7 @@
 /**
  * AI "Why You'll Love It" engine for MissBean.
  *
- * Accepts a subset of Google Place details and returns:
+ * Accepts a subset of Google Place details (or curated cafe data) and returns:
  * - A warm, editorial one-paragraph summary
  * - Matched tag labels
  *
@@ -24,6 +24,8 @@ export interface PlaceSummaryInput {
   hasOutdoorSeating?: boolean;
   /** Day-of-week strings e.g. "Monday", "Tuesday" — length suggests open days */
   openDays?: string[];
+  /** True when the cafe comes from MissBean's curated collection */
+  isCurated?: boolean;
 }
 
 export interface PlaceSummaryOutput {
@@ -38,18 +40,33 @@ interface TagDef {
   check: (p: PlaceSummaryInput) => boolean;
 }
 
+const hasTypeKeyword = (
+  p: PlaceSummaryInput,
+  keywords: string[],
+): boolean =>
+  (p.types ?? []).some((t) =>
+    keywords.some((k) => t.toLowerCase().includes(k)),
+  );
+
 const TAG_DEFS: Record<string, TagDef> = {
   quiet: {
     label: "Quiet",
-    check: (p) => (p.userRatingsTotal ?? 999) < 150,
+    check: (p) =>
+      (p.userRatingsTotal ?? 999) < 150 ||
+      hasTypeKeyword(p, ["cozy", "quiet", "neighborhood gem"]),
   },
   sunny: {
     label: "Sunny",
     check: (p) =>
       p.hasOutdoorSeating === true ||
-      (p.types ?? []).some(
-        (t) => t.includes("outdoor") || t.includes("natural_feature"),
-      ),
+      hasTypeKeyword(p, [
+        "outdoor",
+        "natural_feature",
+        "sun",
+        "light",
+        "terrace",
+        "rooftop",
+      ]),
   },
   remoteWork: {
     label: "Remote Work",
@@ -62,22 +79,40 @@ const TAG_DEFS: Record<string, TagDef> = {
   },
   espressoQuality: {
     label: "Espresso",
-    check: (p) => (p.rating ?? 0) >= 4.4 && (p.priceLevel ?? 0) >= 2,
+    check: (p) =>
+      ((p.rating ?? 0) >= 4.4 && (p.priceLevel ?? 0) >= 2) ||
+      hasTypeKeyword(p, [
+        "specialty coffee",
+        "single origin",
+        "third wave",
+        "roaster",
+      ]),
   },
   pastries: {
     label: "Pastries",
     check: (p) =>
-      (p.types ?? []).some((t) =>
-        ["bakery", "restaurant", "food", "meal_takeaway"].includes(t),
-      ),
+      hasTypeKeyword(p, [
+        "bakery",
+        "restaurant",
+        "food",
+        "meal_takeaway",
+        "brunch",
+        "breakfast",
+      ]),
   },
   aesthetic: {
     label: "Aesthetic",
-    check: (p) => (p.photosCount ?? 0) >= 5 && (p.rating ?? 0) >= 4.2,
+    check: (p) =>
+      ((p.photosCount ?? 0) >= 5 && (p.rating ?? 0) >= 4.2) ||
+      hasTypeKeyword(p, ["design", "minimalist", "aesthetic", "architecture"]),
   },
   outdoorSeating: {
     label: "Outdoor Seating",
     check: (p) => p.hasOutdoorSeating === true,
+  },
+  handpicked: {
+    label: "Hand-picked",
+    check: (p) => p.isCurated === true,
   },
 };
 
@@ -114,6 +149,10 @@ const TEMPLATES: Record<string, string[]> = {
     "On a fine day, {name}'s outdoor seating is the perfect perch for people-watching and slowly savoring your drink.",
     "Grab a seat outside at {name} and let the neighborhood ambiance wash over you with every sip.",
   ],
+  handpicked: [
+    "{name} is a hand-picked MissBean favorite — the kind of place we'd happily travel across the city for.",
+    "Our editors hand-picked {name} for its exceptional character — a space that stays with you long after the last sip.",
+  ],
 };
 
 function generateParagraph(name: string, matchedTagKeys: string[]): string {
@@ -141,20 +180,25 @@ function generateParagraph(name: string, matchedTagKeys: string[]): string {
 
 // ── Server function ───────────────────────────────────────
 
-export const generateAISummary = createServerFn(
-  "POST",
-  async (input: PlaceSummaryInput): Promise<PlaceSummaryOutput> => {
-    const matchedTagKeys: string[] = [];
+export const generateAISummary = createServerFn({ method: "POST" })
+  .validator((input: PlaceSummaryInput) => input)
+  .handler(
+    async ({
+      data,
+    }: {
+      data: PlaceSummaryInput;
+    }): Promise<PlaceSummaryOutput> => {
+      const matchedTagKeys: string[] = [];
 
-    for (const [key, def] of Object.entries(TAG_DEFS)) {
-      if (def.check(input)) {
-        matchedTagKeys.push(key);
+      for (const [key, def] of Object.entries(TAG_DEFS)) {
+        if (def.check(data)) {
+          matchedTagKeys.push(key);
+        }
       }
-    }
 
-    const summary = generateParagraph(input.name, matchedTagKeys);
-    const tags = matchedTagKeys.map((k) => TAG_DEFS[k].label);
+      const summary = generateParagraph(data.name, matchedTagKeys);
+      const tags = matchedTagKeys.map((k) => TAG_DEFS[k].label);
 
-    return { summary, tags };
-  },
-);
+      return { summary, tags };
+    },
+  );

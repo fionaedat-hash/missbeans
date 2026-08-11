@@ -14,6 +14,16 @@ export interface Cafe {
   lat: number;
   lng: number;
   isPremium?: boolean;
+  /** Google-style rating (0–5). Optional — set when real data is available. */
+  rating?: number;
+  /** Number of reviews behind the rating. Optional. */
+  reviewCount?: number;
+  /** Public phone number. Optional — the contact row hides when absent. */
+  phone?: string;
+  /** Official website. Optional — the contact row hides when absent. */
+  website?: string;
+  /** Human-readable distance string ("0.8 mi"). Optional. */
+  distance?: string;
 }
 
 export const cafes: Cafe[] = [
@@ -29,6 +39,7 @@ export const cafes: Cafe[] = [
     tags: ["Specialty Coffee", "Natural Light", "Minimalist"],
     imageUrl:
       "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&h=600&fit=crop",
+    website: "https://seycoffee.com",
     hours: "Mon–Fri 7am–5pm, Sat–Sun 8am–6pm",
     wifi: "Fast",
     seating: "Ample",
@@ -48,6 +59,7 @@ export const cafes: Cafe[] = [
     tags: ["Direct Trade", "Sustainable", "Design"],
     imageUrl:
       "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&h=600&fit=crop",
+    website: "https://coffeecollective.dk",
     hours: "Mon–Fri 7am–7pm, Sat–Sun 8am–7pm",
     wifi: "Okay",
     seating: "Limited",
@@ -67,6 +79,7 @@ export const cafes: Cafe[] = [
     tags: ["Single Origin", "Neighborhood Gem", "Cozy"],
     imageUrl:
       "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&h=600&fit=crop",
+    website: "https://onibuscoffee.com",
     hours: "Tue–Sun 9am–6pm, Closed Mon",
     wifi: "None",
     seating: "Limited",
@@ -86,6 +99,7 @@ export const cafes: Cafe[] = [
     tags: ["World Champions", "Training Lab", "Iconic"],
     imageUrl:
       "https://images.unsplash.com/photo-1511920170033-f8396924c348?w=800&h=600&fit=crop",
+    website: "https://prufrockcoffee.com",
     hours: "Mon–Fri 7am–5pm, Sat–Sun 9am–5pm",
     wifi: "Fast",
     seating: "Communal table",
@@ -105,6 +119,7 @@ export const cafes: Cafe[] = [
     tags: ["Brunch", "Specialty Coffee", "Vibrant"],
     imageUrl:
       "https://images.unsplash.com/photo-1559305616-3f99cd43e353?w=800&h=600&fit=crop",
+    website: "https://proudmarycoffee.com",
     hours: "Daily 7am–3pm",
     wifi: "Okay",
     seating: "Ample",
@@ -125,6 +140,7 @@ export const cafes: Cafe[] = [
     tags: ["Third Wave", "Minimalist", "Traceable"],
     imageUrl:
       "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&h=600&fit=crop",
+    website: "https://thebarn.de",
     hours: "Mon–Fri 8am–6pm, Sat–Sun 10am–6pm",
     wifi: "None",
     seating: "Limited",
@@ -145,6 +161,7 @@ export const cafes: Cafe[] = [
     tags: ["Historic", "People Watching", "Classic"],
     imageUrl:
       "https://images.unsplash.com/photo-1498804103079-a6351b050096?w=800&h=600&fit=crop",
+    website: "https://cafedeflore.fr",
     hours: "Daily 7:30am–1:30am",
     wifi: "None",
     seating: "Ample",

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader } from "@googlemaps/js-api-loader";
 import { mapStyle } from "~/data/mapStyle";
 import { CafeDetailSheet, type PlaceCafe } from "~/components/CafeDetailSheet";
+import { BottomNav } from "~/components/BottomNav";
 
 // @ts-expect-error — Vite injects import.meta.env at build time
 const GOOGLE_MAPS_API_KEY: string =
@@ -27,11 +28,6 @@ function DiscoveryPage() {
       {mounted ? <GoogleMapView /> : <MapPlaceholder />}
     </div>
   );
-}
-
-function BottomNav() {
-  const items = [["⌖", "Discover", "/discover"], ["♡", "Saved", "/saved"], ["✦", "For You", "/for-you"], ["▱", "Orders", "/orders"], ["◯", "Profile", "/profile"]];
-  return <nav className="fixed bottom-0 left-0 right-0 z-40 flex justify-around border-t border-border bg-white/95 px-2 pb-3 pt-3 backdrop-blur"><div className="flex w-full max-w-md justify-around">{items.map(([icon,label,to]) => <a key={label} href={to} className={`flex flex-col items-center gap-1 text-[11px] ${label === "Discover" ? "text-brown" : "text-espresso/45"}`}><span className="text-xl leading-5">{icon}</span>{label}</a>)}</div></nav>;
 }
 
 function MapPlaceholder() {
@@ -560,10 +556,10 @@ function GoogleMapView() {
         <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-border" />
         <div className="mb-5 flex items-center justify-between"><h2 className="font-display text-xl font-semibold">Top matches for you</h2><span className="text-xs text-espresso/60">Sorted by AI ✨</span></div>
         {filteredCafes.length === 0 && <p className="py-8 text-center text-sm text-espresso/50">Finding beautiful cafés nearby…</p>}
-        <div className="space-y-4">{filteredCafes.slice(0, 8).map((cafe) => <a key={cafe.placeId} href={`/cafes/${cafe.placeId}`} className="flex gap-3 rounded-2xl p-1 transition hover:bg-cream">
+        <div className="space-y-4">{filteredCafes.slice(0, 8).map((cafe) => <button key={cafe.placeId} type="button" onClick={() => setSelectedCafe(cafe)} className="flex w-full gap-3 rounded-2xl p-1 text-left transition hover:bg-cream">
           <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-tan">{cafe.photoUrls[0] && <img src={cafe.photoUrls[0]} alt="" className="h-full w-full object-cover" />}</div>
           <div className="min-w-0 flex-1"><h3 className="truncate font-display text-[22px] leading-tight">{cafe.name}</h3><p className="mt-1 text-xs text-espresso/65">⭐ {cafe.rating?.toFixed(1) ?? "—"} · {cafe.userRatingsTotal ?? 0} reviews · {cafe.types?.find((t) => t === "cafe") ?? "Café"}</p><p className="mt-2 truncate text-xs text-espresso/60"><span className="rounded-full bg-tag-green px-2 py-1 text-espresso">Why you’ll love it ✨</span> A warm space for your next ritual.</p></div><span className="pt-1 text-lg text-brown">♡</span>
-        </a>)}</div>
+        </button>)}</div>
       </section>
       <BottomNav />
 

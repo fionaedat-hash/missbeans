@@ -107,50 +107,72 @@ function Saved() {
             <EmptyState />
           ) : (
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {enrichedFavorites.map((cafe) => (
-                <Link
-                  key={cafe.id}
-                  to="/cafes/$cafeId"
-                  params={{ cafeId: cafe.id }}
-                  className="group block overflow-hidden rounded-3xl border border-tan bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-                >
-                  <div className="aspect-[4/3] overflow-hidden">
-                    {cafe.image ? (
-                      <img
-                        src={cafe.image}
-                        alt={cafe.name}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="h-full w-full bg-gradient-to-br from-tan via-tan-light to-caramel/30" />
-                    )}
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs font-medium uppercase tracking-wider text-caramel">
-                      {cafe.neighborhood}
-                    </p>
-                    <h3 className="mt-1.5 font-display text-lg font-semibold text-espresso group-hover:text-golden transition-colors">
-                      {cafe.name}
-                    </h3>
-                    {cafe.shortDescription && (
-                      <p className="mt-2 text-sm leading-relaxed text-espresso/60 line-clamp-2">
-                        {cafe.shortDescription}
-                      </p>
-                    )}
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {cafe.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full bg-tan/40 px-2.5 py-1 text-xs font-medium text-espresso/70"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+              {enrichedFavorites.map((cafe) => {
+                const curated = cafes.some((c) => c.id === cafe.id);
+                const cardClassName =
+                  "group block overflow-hidden rounded-3xl border border-tan bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md";
+                const inner = (
+                  <>
+                    <div className="aspect-[4/3] overflow-hidden">
+                      {cafe.image ? (
+                        <img
+                          src={cafe.image}
+                          alt={cafe.name}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="h-full w-full bg-gradient-to-br from-tan via-tan-light to-caramel/30" />
+                      )}
                     </div>
-                  </div>
-                </Link>
-              ))}
+                    <div className="p-5">
+                      <p className="text-xs font-medium uppercase tracking-wider text-caramel">
+                        {cafe.neighborhood}
+                      </p>
+                      <h3 className="mt-1.5 font-display text-lg font-semibold text-espresso group-hover:text-golden transition-colors">
+                        {cafe.name}
+                      </h3>
+                      {cafe.shortDescription && (
+                        <p className="mt-2 text-sm leading-relaxed text-espresso/60 line-clamp-2">
+                          {cafe.shortDescription}
+                        </p>
+                      )}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {cafe.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full bg-tan/40 px-2.5 py-1 text-xs font-medium text-espresso/70"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                );
+                return curated ? (
+                  <Link
+                    key={cafe.id}
+                    to="/cafes/$cafeId"
+                    params={{ cafeId: cafe.id }}
+                    className={cardClassName}
+                  >
+                    {inner}
+                  </Link>
+                ) : (
+                  <a
+                    key={cafe.id}
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      `${cafe.name} ${cafe.neighborhood ?? ""}`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cardClassName}
+                  >
+                    {inner}
+                  </a>
+                );
+              })}
             </div>
           )}
         </div>

@@ -1,23 +1,71 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #F8F6F2;
-  --color-white: #FFFFFF;
-  --color-espresso: #2E211B;
-  --color-brown: #5A3E33;
-  --color-tan: #EDE7E1;
-  --color-border: #E9E4DE;
-  --color-tag-green: #DCEEDC;
-  --font-display: "Playfair Display", serif;
+  /* ── MissBean design system — quiet luxury, warm editorial ── */
+  --color-cream: #FBF7F4; /* primary background */
+  --color-espresso: #3C2415; /* primary text */
+  --color-taupe: #7D6D63; /* secondary text */
+  --color-brown: #5C3A2E; /* deep accent (deep espresso) */
+  --color-deep: #5C3A2E; /* alias for deep accent */
+  --color-tan: #F4EAE2; /* soft cream */
+  --color-caramel: #C4A882; /* muted caramel */
+  --color-border: #E8DED6; /* very subtle warm border */
+  --color-tag-green: #DCEBD9; /* muted sage — informational tags only */
+  --color-golden: #C4A882; /* legacy alias → caramel */
+  --color-tan-light: #F9F2EB; /* lighter soft cream */
+  --color-espresso-light: #6E4A35; /* hover variant of espresso */
+  --color-sage: #DCEBD9; /* alias for sage */
+
+  --font-display: "Playfair Display", "Georgia", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --default-font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  body { @apply bg-cream text-espresso antialiased; }
-  button, a, input, select, textarea { outline-color: #5A3E33; }
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream font-sans text-espresso antialiased;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #5c3a2e;
+  }
+  ::selection {
+    background: rgba(196, 168, 130, 0.35);
+  }
 }
 
 @layer utilities {
-  .shadow-soft { box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+  .shadow-soft {
+    box-shadow: 0 1px 2px rgba(60, 36, 21, 0.04),
+      0 8px 24px rgba(60, 36, 21, 0.06);
+  }
+  .shadow-sheet {
+    box-shadow: 0 -14px 44px rgba(60, 36, 21, 0.12),
+      0 2px 8px rgba(60, 36, 21, 0.05);
+  }
+  .shadow-card {
+    box-shadow: 0 1px 2px rgba(60, 36, 21, 0.03),
+      0 4px 16px rgba(60, 36, 21, 0.05);
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  /* Quiet, slow motion — coffee being poured, not gaming UI */
+  .motion-sheet {
+    transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .motion-card {
+    transition: all 220ms ease-out;
+  }
 }

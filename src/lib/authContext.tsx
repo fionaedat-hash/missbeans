@@ -32,6 +32,7 @@ interface AuthContextValue {
     password: string,
     name: string,
   ) => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -134,6 +135,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await fbSignOut(auth);
   };
 
+  const sendPasswordReset = async (email: string) => {
+    const { sendPasswordResetEmail } = await import("firebase/auth");
+    const auth = await getAuth();
+    await sendPasswordResetEmail(auth, email);
+  };
   return (
     <AuthContext.Provider
       value={{
@@ -143,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithApple,
         signInWithEmail,
         signUpWithEmail,
+        sendPasswordReset,
         signOut,
       }}
     >

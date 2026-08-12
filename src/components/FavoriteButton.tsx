@@ -1,8 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "~/lib/authContext";
-import { toggleFavorite, isFavorited } from "~/lib/favorites";
-
-// ─── Types ─────────────────────────────────────────────────
+import { isFavorited, toggleFavorite } from "~/lib/favorites";
+import { HeartIcon } from "~/components/icons";
 
 export interface CafeFavoriteData {
   cafeName: string;
@@ -17,17 +16,18 @@ interface FavoriteButtonProps {
   cafeData?: CafeFavoriteData;
   /** Called when the user isn't logged in — parent should navigate */
   onAuthRequired?: () => void;
-  /** Optional extra class names */
+  /** Optional extra class names (icon-only mode) */
   className?: string;
+  /** When set, renders a full labeled pill (heart + label) */
+  label?: string;
 }
-
-// ─── Component ─────────────────────────────────────────────
 
 export function FavoriteButton({
   cafeId,
   cafeData,
   onAuthRequired,
   className = "",
+  label,
 }: FavoriteButtonProps) {
   const { user } = useAuth();
   const [favorited, setFavorited] = useState(false);
@@ -40,14 +40,11 @@ export function FavoriteButton({
       setFavorited(false);
       return;
     }
-
     let cancelled = false;
-
     isFavorited(user.uid, cafeId).then((result) => {
       if (cancelled) return;
       setFavorited(result);
     });
-
     return () => {
       cancelled = true;
     };
@@ -59,15 +56,12 @@ export function FavoriteButton({
       onAuthRequired?.();
       return;
     }
-
     if (pending) return;
     setPending(true);
     setAnimating(true);
-
     // Optimistic update
     const wasFavorited = favorited;
     setFavorited(!wasFavorited);
-
     try {
       const result = await toggleFavorite(user.uid, {
         cafeId,
@@ -76,7 +70,6 @@ export function FavoriteButton({
         cafeImage: cafeData?.cafeImage ?? "",
         cafeTags: cafeData?.cafeTags ?? [],
       });
-
       // Sync with server result
       setFavorited(result);
     } catch {
@@ -89,6 +82,34 @@ export function FavoriteButton({
   }, [user, cafeId, cafeData, favorited, pending, onAuthRequired]);
 
   // ── Render ──
+  if (label) {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggle();
+        }}
+        className={`inline-flex w-full items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 active:scale-[0.985] ${
+          favorited
+            ? "bg-brown text-cream shadow-soft"
+            : "bg-espresso text-cream shadow-soft hover:bg-brown"
+        } ${animating ? "scale-[0.97]" : ""}`}
+        aria-label={
+          favorited ? "Remove from favorites" : label
+        }
+      >
+        <HeartIcon
+          className={`h-[18px] w-[18px] transition-all duration-200 ${
+            favorited ? "fill-cream" : ""
+          } ${animating ? "scale-125" : ""}`}
+        />
+        {favorited ? "Saved to Favorites" : label}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
@@ -97,26 +118,16 @@ export function FavoriteButton({
         e.stopPropagation();
         toggle();
       }}
-      className={`inline-flex items-center justify-center rounded-full transition-all duration-300 ${
-        favorited
-          ? "text-red-400 hover:text-red-500"
-          : "text-espresso/30 hover:text-red-400"
+      className={`inline-flex items-center justify-center transition-all duration-300 ${
+        favorited ? "text-brown" : ""
       } ${animating ? "scale-125" : ""} ${className}`}
       aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
     >
-      <svg
-        className="h-5 w-5 transition-all duration-300"
-        fill={favorited ? "currentColor" : "none"}
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        strokeWidth={1.5}
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"
-        />
-      </svg>
+      <HeartIcon
+        className={`h-5 w-5 transition-all duration-200 ${
+          favorited ? "fill-brown stroke-brown" : ""
+        }`}
+      />
     </button>
   );
 }
